@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f5ff">
+  <title>단위 변환기 | ft/s → m/s</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033; --muted: #667085; --blue: #315efb; --blue-dark: #2449d8;
+      --line: #e7eaf2; --surface: #ffffff; --page-start: #f2f5ff; --page-mid: #f8f9fc;
+      --page-end: #eef7ff; --result-bg: #f6f8ff; --result-line: #e1e8ff; --shadow: rgba(34,55,110,.12);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #eef2ff; --muted: #a7b0c3; --blue: #7894ff; --blue-dark: #91a7ff;
+      --line: #39445a; --surface: #20293a; --page-start: #111827; --page-mid: #171f2e;
+      --page-end: #142235; --result-bg: #263149; --result-line: #3a4b70; --shadow: rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; color: var(--ink); background: linear-gradient(145deg,var(--page-start) 0%,var(--page-mid) 55%,var(--page-end) 100%); font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; transition: background .2s,color .2s; }
+    .card { width: min(100%,520px); padding: clamp(26px,6vw,42px); border: 1px solid var(--line); border-radius: 24px; background: var(--surface); box-shadow: 0 22px 60px var(--shadow); transition: background .2s,border-color .2s; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    .eyebrow { margin: 0; color: var(--blue); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .theme-toggle { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: var(--surface); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--blue); }
+    .theme-toggle:focus-visible { outline: 3px solid rgba(49,94,251,.35); outline-offset: 2px; }
+    h1 { margin: 0; font-size: clamp(1.7rem,5vw,2.2rem); letter-spacing: -.04em; }
+    .intro { margin: 10px 0 28px; color: var(--muted); line-height: 1.6; }
+    label { display: block; margin-bottom: 9px; font-size: .92rem; font-weight: 700; }
+    .input-wrap { position: relative; }
+    input { width: 100%; padding: 17px 74px 17px 16px; border: 1px solid var(--line); border-radius: 13px; outline: none; color: var(--ink); background: var(--surface); font: inherit; font-size: 1.15rem; transition: border-color .2s,box-shadow .2s,background .2s,color .2s; }
+    input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(49,94,251,.18); }
+    .unit { position: absolute; top: 50%; right: 16px; transform: translateY(-50%); color: var(--muted); font-weight: 700; }
+    .convert-button { width: 100%; margin-top: 16px; padding: 15px 18px; border: 0; border-radius: 13px; color: #fff; background: #315efb; font: inherit; font-size: 1rem; font-weight: 750; cursor: pointer; transition: background .2s,transform .15s; }
+    :root[data-theme="dark"] .convert-button { color: #111827; background: #91a7ff; }
+    .convert-button:hover { background: var(--blue-dark); }
+    :root[data-theme="dark"] .convert-button:hover { color: #111827; }
+    .convert-button:active { transform: translateY(1px); }
+    .result { min-height: 104px; margin-top: 22px; padding: 19px; border: 1px solid var(--result-line); border-radius: 15px; background: var(--result-bg); }
+    .result-label { margin: 0 0 7px; color: var(--muted); font-size: .84rem; }
+    #output { margin: 0; font-size: clamp(1.5rem,5vw,2rem); font-weight: 800; letter-spacing: -.03em; overflow-wrap: anywhere; }
+    .formula { margin: 18px 0 0; color: var(--muted); font-size: .82rem; text-align: center; }
+    .error { color: #c43232; font-size: .87rem; margin: 8px 0 0; min-height: 1.2em; }
+    :root[data-theme="dark"] .error { color: #ff8f8f; }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="topbar">
+      <p class="eyebrow">Speed Converter</p>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="다크 모드로 전환"><span id="theme-icon" aria-hidden="true">🌙</span><span id="theme-label">다크 모드</span></button>
+    </div>
+    <h1>속도 단위 변환기</h1>
+    <p class="intro">ft/s(초당 피트)를 m/s(초당 미터)로 변환합니다.</p>
+    <form id="converter">
+      <label for="value">변환할 값</label>
+      <div class="input-wrap"><input id="value" name="value" type="number" value="1" step="any" inputmode="decimal" aria-describedby="error" required><span class="unit">ft/s</span></div>
+      <p id="error" class="error" role="alert"></p>
+      <button class="convert-button" type="submit">m/s로 변환</button>
+    </form>
+    <section class="result" aria-live="polite"><p class="result-label">변환 결과</p><p id="output">0.3048 m/s</p></section>
+    <p class="formula">계산식: ft/s × 0.3048 = m/s</p>
+  </main>
+  <script>
+    const form = document.getElementById('converter');
+    const input = document.getElementById('value');
+    const output = document.getElementById('output');
+    const error = document.getElementById('error');
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeIcon = document.getElementById('theme-icon');
+    const themeLabel = document.getElementById('theme-label');
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const isDark = theme === 'dark';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      themeToggle.setAttribute('aria-label', isDark ? '화이트 모드로 전환' : '다크 모드로 전환');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      themeLabel.textContent = isDark ? '화이트 모드' : '다크 모드';
+      themeColor.content = isDark ? '#111827' : '#f2f5ff';
+    }
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem('speed-converter-theme'); } catch (_) { /* 저장소 사용 불가 시 기본 테마 사용 */ }
+    setTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : 'light');
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      setTheme(nextTheme);
+      try { localStorage.setItem('speed-converter-theme', nextTheme); } catch (_) { /* 저장소 사용 불가 시 현재 화면에서만 적용 */ }
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const feetPerSecond = Number(input.value);
+      if (input.value.trim() === '' || !Number.isFinite(feetPerSecond)) {
+        error.textContent = '숫자를 입력해 주세요.';
+        input.focus();
+        return;
+      }
+      error.textContent = '';
+      const metersPerSecond = feetPerSecond * 0.3048;
+      const formatted = new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 10 }).format(metersPerSecond);
+      output.textContent = `${formatted} m/s`;
+    });
+  </script>
+</body>
+</html>
